@@ -1,5 +1,9 @@
 # vuln-aws-lab
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Terraform](https://img.shields.io/badge/IaC-Terraform-844FBA)](terraform/)
+[![AWS](https://img.shields.io/badge/cloud-AWS%20(LocalStack)-FF9900)](docker-compose.yml)
+
 A small, **intentionally vulnerable** AWS-style lab you can run locally (LocalStack + Docker) to practice:
 
 - **SSRF → IMDS credential theft** (cloud metadata endpoint abuse)
