@@ -1,0 +1,24 @@
+# CloudTrail hunting: possible use of credentials stolen via SSRF/IMDS
+title: Suspicious S3/Data Access From Workload Role After Metadata Exposure
+severity: medium
+description: >
+  Hunt for S3 List/Get/Put activity by an instance/workload role that is unusual
+  for that role (new buckets, high volume, off-hours, or sourced from unexpected
+  IP/region). Pairs with SSRF-to-metadata signals on the workload.
+cloudtrail:
+  eventSource: s3.amazonaws.com
+  eventNames: [ListBuckets, GetObject, PutObject, ListObjects, ListObjectsV2]
+  correlate_with:
+    - Web/app logs showing SSRF to 169.254.169.254 (see sigma_ssrf_metadata.yml)
+    - VPC flow logs / GuardDuty: UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration
+hunt_query_athena: |
+  SELECT eventTime, userIdentity.arn, eventName, requestParameters, sourceIPAddress, userAgent
+  FROM cloudtrail_logs
+  WHERE eventSource = 's3.amazonaws.com'
+    AND userIdentity.sessionContext.sessionIssuer.userName = 'demo-role'
+  ORDER BY eventTime DESC
+  LIMIT 200;
+response:
+  - Revoke active sessions for the role (put role in quarantine policy / deny-all).
+  - Enforce IMDSv2 (HttpTokens=required, hop limit=1).
+  - Block workload egress to 169.254.169.254 where not needed.

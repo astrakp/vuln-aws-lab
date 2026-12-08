@@ -1,0 +1,30 @@
+title: Possible SSRF to Cloud Instance Metadata Endpoint
+id: 7b6f2f6e-2d2b-4b6a-9f3a-1f6e2d2b4b6a
+status: experimental
+description: Detects web/app requests targeting the cloud metadata IP or metadata paths, a strong indicator of SSRF attempting credential theft.
+author: Kapil Dabhade
+date: 2026/05/25
+references:
+  - https://owasp.org/www-community/attacks/Server_Side_Request_Forgery
+  - https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instancedata-data-retrieval.html
+logsource:
+  category: webserver
+detection:
+  selection_ip:
+    cs-uri-query|contains:
+      - "169.254.169.254"
+      - "metadata.google.internal"
+      - "169.254.170.2"
+  selection_path:
+    cs-uri-query|contains:
+      - "/latest/meta-data"
+      - "/computeMetadata/v1"
+      - "iam/security-credentials"
+  condition: selection_ip or selection_path
+falsepositives:
+  - Legitimate metadata proxies (rare in app logs); cloud agents. Tune by source host.
+level: high
+tags:
+  - attack.credential_access
+  - attack.t1552.005
+  - attack.ssrf

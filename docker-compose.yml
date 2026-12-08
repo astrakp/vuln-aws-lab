@@ -1,0 +1,26 @@
+services:
+  localstack:
+    image: localstack/localstack:3.8
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,iam,sts
+      - DEBUG=0
+    volumes:
+      - localstack-data:/var/lib/localstack
+
+  vuln-app:
+    build: ./app
+    ports:
+      - "5000:5000"
+    environment:
+      # Simulated "instance metadata" creds the SSRF can steal (lab-only)
+      - DEMO_META_ROLE=demo-role
+      - DEMO_ACCESS_KEY_ID=ASIADEMOLOCALSTACK
+      - DEMO_SECRET_ACCESS_KEY=demosecretlocalstack
+      - DEMO_SESSION_TOKEN=demotokenlocalstack
+    depends_on:
+      - localstack
+
+volumes:
+  localstack-data:

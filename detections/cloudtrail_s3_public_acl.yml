@@ -1,0 +1,21 @@
+# CloudTrail hunting/detection: S3 bucket made public via ACL or policy
+# Data source: AWS CloudTrail management events (S3)
+title: S3 Bucket ACL/Policy Changed to Allow Public Access
+severity: high
+description: >
+  Detects PutBucketAcl/PutBucketPolicy/PutPublicAccessBlock changes that may
+  expose a bucket publicly. Correlate with the requesting principal and source IP.
+cloudtrail:
+  eventSource: s3.amazonaws.com
+  eventNames:
+    - PutBucketAcl
+    - PutBucketPolicy
+    - DeleteBucketPublicAccessBlock
+    - PutPublicAccessBlock
+  indicators:
+    - requestParameters.AccessControlPolicy.AccessControlList.Grant.Grantee.URI contains "AllUsers" or "AuthenticatedUsers"
+    - requestParameters.PublicAccessBlockConfiguration.BlockPublicAcls == false
+    - requestParameters.bucketPolicy contains '"Principal":"*"'
+hunting_notes:
+  - Alert when any of these events occur outside IaC roles/pipelines.
+  - Require MFA and change-management ticket for public-bucket exceptions.
